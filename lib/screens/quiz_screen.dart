@@ -5,6 +5,8 @@ import 'result_screen.dart';
 import '../widgets/answer_button.dart';
 
 class QuizScreen extends StatefulWidget {
+  const QuizScreen({super.key});
+
   @override
   _QuizScreenState createState() => _QuizScreenState();
 }

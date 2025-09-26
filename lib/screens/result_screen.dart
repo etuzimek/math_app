@@ -4,6 +4,8 @@ import '../providers/quiz.provider.dart';
 import 'home_screen.dart';
 
 class ResultScreen extends StatelessWidget {
+  const ResultScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     final quizProvider = Provider.of<QuizProvider>(context, listen: false);

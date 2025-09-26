@@ -5,7 +5,12 @@ class AnswerButton extends StatefulWidget {
   final VoidCallback onTap;
   final bool? isCorrect; // null = nie wybrano jeszcze
 
-  AnswerButton({required this.answer, required this.onTap, this.isCorrect});
+  const AnswerButton({
+    super.key,
+    required this.answer,
+    required this.onTap,
+    this.isCorrect,
+  });
 
   @override
   _AnswerButtonState createState() => _AnswerButtonState();
@@ -42,8 +47,8 @@ class _AnswerButtonState extends State<AnswerButton> {
             minimumSize: Size(double.infinity, 60),
             backgroundColor: color,
           ),
-          child: Text('${widget.answer}', style: TextStyle(fontSize: 24)),
           onPressed: _handleTap,
+          child: Text('${widget.answer}', style: TextStyle(fontSize: 24)),
         ),
       ),
     );
