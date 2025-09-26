@@ -5,8 +5,6 @@ import 'result_screen.dart';
 import '../widgets/answer_button.dart';
 
 class QuizScreen extends StatelessWidget {
-  const QuizScreen({super.key});
-
   @override
   Widget build(BuildContext context) {
     return Consumer<QuizProvider>(
