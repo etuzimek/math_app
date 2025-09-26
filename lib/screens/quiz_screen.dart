@@ -4,7 +4,14 @@ import '../providers/quiz.provider.dart';
 import 'result_screen.dart';
 import '../widgets/answer_button.dart';
 
-class QuizScreen extends StatelessWidget {
+class QuizScreen extends StatefulWidget {
+  @override
+  _QuizScreenState createState() => _QuizScreenState();
+}
+
+class _QuizScreenState extends State<QuizScreen> {
+  int? _selectedAnswer;
+
   @override
   Widget build(BuildContext context) {
     return Consumer<QuizProvider>(
@@ -19,22 +26,37 @@ class QuizScreen extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
-                  question['question'],
-                  style: TextStyle(fontSize: 28),
-                ),
+                Text(question['question'], style: TextStyle(fontSize: 28)),
                 SizedBox(height: 20),
                 ...question['options'].map<Widget>((option) {
+                  bool? isCorrect;
+                  if (_selectedAnswer != null) {
+                    isCorrect =
+                        option == question['answer'] &&
+                                option == _selectedAnswer ||
+                            option == _selectedAnswer &&
+                                _selectedAnswer != question['answer']
+                        ? option == question['answer']
+                        : null;
+                  }
                   return AnswerButton(
                     answer: option,
+                    isCorrect: isCorrect,
                     onTap: () {
-                      quiz.answerQuestion(option);
-                      if (quiz.currentQuestionIndex == 19) {
-                        Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(builder: (_) => ResultScreen()),
-                        );
-                      }
+                      setState(() {
+                        _selectedAnswer = option;
+                      });
+
+                      Future.delayed(Duration(milliseconds: 300), () {
+                        quiz.answerQuestion(option);
+                        _selectedAnswer = null;
+                        if (quiz.currentQuestionIndex == 19) {
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(builder: (_) => ResultScreen()),
+                          );
+                        }
+                      });
                     },
                   );
                 }).toList(),
