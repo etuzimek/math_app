@@ -8,7 +8,7 @@ class QuizScreen extends StatefulWidget {
   const QuizScreen({super.key});
 
   @override
-  _QuizScreenState createState() => _QuizScreenState();
+  State<QuizScreen> createState() => _QuizScreenState();
 }
 
 class _QuizScreenState extends State<QuizScreen> {
@@ -19,6 +19,7 @@ class _QuizScreenState extends State<QuizScreen> {
     return Consumer<QuizProvider>(
       builder: (context, quiz, _) {
         final question = quiz.currentQuestion;
+
         return Scaffold(
           appBar: AppBar(
             title: Text('Pytanie ${quiz.currentQuestionIndex + 1} / 20'),
@@ -28,37 +29,54 @@ class _QuizScreenState extends State<QuizScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(question['question'], style: TextStyle(fontSize: 28)),
-                SizedBox(height: 20),
+                Text(
+                  question['question'],
+                  style: const TextStyle(fontSize: 28),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 20),
                 ...question['options'].map<Widget>((option) {
                   bool? isCorrect;
                   if (_selectedAnswer != null) {
-                    isCorrect =
-                        option == question['answer'] &&
-                                option == _selectedAnswer ||
-                            option == _selectedAnswer &&
-                                _selectedAnswer != question['answer']
-                        ? option == question['answer']
-                        : null;
+                    if (option == _selectedAnswer) {
+                      isCorrect = option == question['answer'];
+                    }
                   }
+
                   return AnswerButton(
                     answer: option,
                     isCorrect: isCorrect,
-                    onTap: () {
+                    onTap: () async {
+                      if (_selectedAnswer != null) {
+                        return; // blokada wielokrotnego kliknięcia
+                      }
+
                       setState(() {
                         _selectedAnswer = option;
                       });
 
-                      Future.delayed(Duration(milliseconds: 300), () {
-                        quiz.answerQuestion(option);
+                      // zapisz navigator przed await
+                      final nav = Navigator.of(context);
+
+                      await Future.delayed(const Duration(milliseconds: 300));
+
+                      quiz.answerQuestion(option);
+
+                      if (!mounted) {
+                        return; // sprawdzenie, czy widget nadal istnieje
+                      }
+
+                      setState(() {
                         _selectedAnswer = null;
-                        if (quiz.currentQuestionIndex == 19) {
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(builder: (_) => ResultScreen()),
-                          );
-                        }
                       });
+
+                      if (quiz.currentQuestionIndex == 19) {
+                        nav.pushReplacement(
+                          MaterialPageRoute(
+                            builder: (_) => const ResultScreen(),
+                          ),
+                        );
+                      }
                     },
                   );
                 }).toList(),

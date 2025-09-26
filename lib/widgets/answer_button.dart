@@ -13,7 +13,7 @@ class AnswerButton extends StatefulWidget {
   });
 
   @override
-  _AnswerButtonState createState() => _AnswerButtonState();
+  State<AnswerButton> createState() => _AnswerButtonState();
 }
 
 class _AnswerButtonState extends State<AnswerButton> {
@@ -21,7 +21,7 @@ class _AnswerButtonState extends State<AnswerButton> {
 
   void _handleTap() async {
     setState(() => _isPressed = true);
-    await Future.delayed(Duration(milliseconds: 200));
+    await Future.delayed(const Duration(milliseconds: 200));
     setState(() => _isPressed = false);
     widget.onTap();
   }
@@ -36,19 +36,27 @@ class _AnswerButtonState extends State<AnswerButton> {
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: AnimatedContainer(
-        duration: Duration(milliseconds: 200),
+      child: AnimatedScale(
+        scale: _isPressed ? 0.95 : 1.0, // animacja skali
+        duration: const Duration(milliseconds: 200),
         curve: Curves.easeInOut,
-        transform: _isPressed
-            ? (Matrix4.identity()..scale(0.95))
-            : Matrix4.identity(),
-        child: ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            minimumSize: Size(double.infinity, 60),
-            backgroundColor: color,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeInOut,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
           ),
-          onPressed: _handleTap,
-          child: Text('${widget.answer}', style: TextStyle(fontSize: 24)),
+          child: ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              minimumSize: const Size(double.infinity, 60),
+              backgroundColor: color,
+            ),
+            onPressed: _handleTap,
+            child: Text(
+              '${widget.answer}',
+              style: const TextStyle(fontSize: 24),
+            ),
+          ),
         ),
       ),
     );
